@@ -1,0 +1,49 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Willys Debug",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "args": [
+                "--dart-define=FLAVOR=willys",
+                "--flavor",
+                "willys"
+            ]
+        },
+        {
+            "name": "Willys Release",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release",
+            "args": [
+                "--dart-define=FLAVOR=willys",
+                "--flavor",
+                "willys"
+            ]
+        },
+        {
+            "name": "Coop Debug",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "args": [
+                "--dart-define=FLAVOR=coop",
+                "--flavor",
+                "coop"
+            ]
+        },
+        {
+            "name": "Coop Release",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release",
+            "args": [
+                "--dart-define=FLAVOR=coop",
+                "--flavor",
+                "coop"
+            ]
+        }
+    ]
+}

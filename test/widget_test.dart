@@ -7,24 +7,91 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:flutter_meetup_whitelabel/main.dart';
+import 'package:grocery_catalog/config/app_flavor.dart';
+import 'package:grocery_catalog/config/flavor_themes.dart';
+import 'package:grocery_catalog/pages/my_home_page.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  setUp(() {
+    // Initialize FlavorConfig before each test
+    FlavorConfig(
+      flavor: Flavor.willys,
+      appName: 'Willys Groceries',
+      lightTheme: WillysTheme.lightTheme,
+      darkTheme: WillysTheme.darkTheme,
+    );
+  });
+
+  testWidgets('MyHomePage displays app name and welcome message', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const MyHomePage(),
+        theme: FlavorConfig.instance.lightTheme,
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Verify that the app name appears in the app bar
+    expect(find.text('Willys Groceries'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // Verify that the welcome message is displayed
+    expect(find.text('Welcome to Willys Groceries'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Verify that the tagline is displayed
+    expect(find.text('Your green grocery store'), findsOneWidget);
+  });
+
+  testWidgets('MyHomePage displays categories section', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const MyHomePage(),
+        theme: FlavorConfig.instance.lightTheme,
+      ),
+    );
+
+    // Verify that the Categories section is present
+    expect(find.text('Categories'), findsOneWidget);
+
+    // Verify that category items are displayed
+    expect(find.text('Groceries'), findsOneWidget);
+    expect(find.text('Meals'), findsOneWidget);
+    expect(find.text('Beverages'), findsOneWidget);
+  });
+
+  testWidgets('MyHomePage displays featured products', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const MyHomePage(),
+        theme: FlavorConfig.instance.lightTheme,
+      ),
+    );
+
+    // Verify that the Featured Products section is present
+    expect(find.text('Featured Products'), findsOneWidget);
+
+    // Verify that product items are displayed
+    expect(find.text('Fresh Milk'), findsOneWidget);
+    expect(find.text('Organic Bread'), findsOneWidget);
+    expect(find.text('Greek Yogurt'), findsOneWidget);
+  });
+
+  testWidgets('MyHomePage displays search bar and floating action button',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const MyHomePage(),
+        theme: FlavorConfig.instance.lightTheme,
+      ),
+    );
+
+    // Verify that the search bar is present
+    expect(find.byIcon(Icons.search), findsOneWidget);
+
+    // Verify that the shopping cart icon is present
+    expect(find.byIcon(Icons.shopping_cart_outlined), findsOneWidget);
+
+    // Verify that the Shop Now button is present
+    expect(find.text('Shop Now'), findsOneWidget);
+    expect(find.byIcon(Icons.shopping_bag), findsOneWidget);
   });
 }
