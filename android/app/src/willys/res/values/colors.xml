@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Willys brand colors -->
+    <color name="brand_primary">#E30613</color>
+    <color name="brand_background">#FFF8F8</color>
+    <color name="brand_splash">#CC0511</color>
+</resources>
+

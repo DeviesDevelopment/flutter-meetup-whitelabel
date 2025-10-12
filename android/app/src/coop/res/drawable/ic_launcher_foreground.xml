@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Simple white "C" letter for Coop -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,30 C 40,30 30,40 30,54 C 30,68 40,78 54,78 C 62,78 69,74 74,68 L68,62 C 64,67 59,70 54,70 C 44,70 38,62 38,54 C 38,46 44,38 54,38 C 59,38 64,41 68,46 L74,40 C 69,34 62,30 54,30 Z" />
+</vector>
+

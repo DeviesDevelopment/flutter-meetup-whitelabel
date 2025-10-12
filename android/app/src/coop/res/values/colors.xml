@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Coop brand colors -->
+    <color name="brand_primary">#009639</color>
+    <color name="brand_background">#F5FBF7</color>
+    <color name="brand_splash">#007A2E</color>
+</resources>
+

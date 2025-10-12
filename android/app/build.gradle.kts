@@ -20,14 +20,34 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.flutter_meetup_whitelabel"
+        // Base application ID - will be overridden by flavor-specific IDs
+        applicationId = "com.mygrocery.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    flavorDimensions += "brand"
+    
+    productFlavors {
+        create("willys") {
+            dimension = "brand"
+            applicationId = "com.mygrocery.willys"
+            resValue("string", "app_name", "Willys Connect")
+            manifestPlaceholders["appLabel"] = "Willys Connect"
+            manifestPlaceholders["providerAuthoritySuffix"] = ".willys"
+        }
+        
+        create("coop") {
+            dimension = "brand"
+            applicationId = "com.mygrocery.coop"
+            resValue("string", "app_name", "Coop Connect")
+            manifestPlaceholders["appLabel"] = "Coop Connect"
+            manifestPlaceholders["providerAuthoritySuffix"] = ".coop"
+        }
     }
 
     buildTypes {
