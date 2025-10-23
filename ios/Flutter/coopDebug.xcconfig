@@ -1,0 +1,6 @@
+#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
+#include "Generated.xcconfig"
+
+ASSET_PREFIX=coop
+BUNDLE_NAME=Coop Shop
+BUNDLE_DISPLAY_NAME=Coop Shop

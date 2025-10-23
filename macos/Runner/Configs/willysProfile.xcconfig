@@ -1,0 +1,6 @@
+#include "../../Flutter/willysProfile.xcconfig"
+#include "Warnings.xcconfig"
+
+ASSET_PREFIX=willys
+BUNDLE_NAME=Willys Shop
+BUNDLE_DISPLAY_NAME=Willys Shop

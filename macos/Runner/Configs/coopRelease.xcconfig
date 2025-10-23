@@ -1,0 +1,6 @@
+#include "../../Flutter/coopRelease.xcconfig"
+#include "Warnings.xcconfig"
+
+ASSET_PREFIX=coop
+BUNDLE_NAME=Coop Shop
+BUNDLE_DISPLAY_NAME=Coop Shop
