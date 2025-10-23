@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'config/app_flavor.dart';
 import 'config/flavor_themes.dart';
 import 'pages/my_home_page.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  const flavor = String.fromEnvironment('FLAVOR', defaultValue: 'willys');
+  // Try to read brand from native side first, fallback to dart-define
+  String flavor;
+  try {
+    const platform = MethodChannel('com.example.flutter_meetup_whitelabel/brand');
+    flavor = await platform.invokeMethod('getBrand') ??
+        String.fromEnvironment('FLAVOR', defaultValue: 'willys');
+  } catch (e) {
+    // Fallback to dart-define if native bridge fails
+    flavor = String.fromEnvironment('FLAVOR', defaultValue: 'willys');
+  }
 
   if (flavor == 'willys') {
     FlavorConfig(

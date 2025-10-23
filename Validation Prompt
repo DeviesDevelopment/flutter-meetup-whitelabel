@@ -1,0 +1,124 @@
+
+
+### Reusable prompt for auditing native white‑label readiness (Android + iOS)
+
+```text
+You are auditing a mobile app repository to ensure it supports white‑labelling across native layers (Android and iOS). Your goal is to:
+
+1) Assess the current state of native white‑labelling support.
+2) Identify gaps that prevent clean, brand‑separated builds and OS‑visible branding.
+3) Produce a prioritized remediation plan with concrete diffs/edits.
+
+Constraints:
+- Be brand‑agnostic. Do not introduce or assume specific brand names; use existing flavor/target names in the repo (e.g., brandA, brandB).
+- Treat Android (Gradle Groovy/Kotlin DSL) and iOS (Xcode project/workspace) as first‑class.
+- If cross‑platform (Flutter/React Native/etc.) exists, clearly separate what can be themed in the shared layer vs. what must be done natively.
+
+DELIVERABLES
+Provide:
+- A one‑page executive summary (Present / Missing / Risks).
+- A detailed checklist for Android and iOS with pass/fail per item and file paths.
+- A prioritized action plan with specific native edits (manifests, Info.plists, Gradle/Xcode settings, resource catalogs).
+- Example build/run commands for each brand (local + CI).
+- Optional: notes on bridging the active brand to the shared layer (e.g., BuildConfig/Info.plist or build defines).
+
+SCOPE CHECK: OS‑VISIBLE BRANDING (native-only)
+Explicitly verify the following are controlled per brand at build time (cannot be reliably changed at runtime by the shared layer):
+- Application ID / Bundle Identifier (install + store separation)
+- App display name (launcher name / CFBundleDisplayName)
+- Launcher icons (Android adaptive icon sets; iOS AppIcon asset catalog)
+- Splash screen (Android 12+ splash theme + legacy window background; iOS LaunchScreen storyboard/SwiftUI)
+- Notification configuration (Android small icon, channels, default metadata; iOS capabilities and categories)
+- Deep linking / intent‑filters / URL Types / Universal Links (hosts, schemes, associated domains)
+- Service backends (e.g., Firebase):
+  - Android: google-services.json per flavor
+  - iOS: GoogleService-Info.plist per target
+- Signing, versioning, and distribution (per brand)
+- Any provider authorities, file providers, or exported components that require uniqueness per brand
+
+ANDROID AUDIT CHECKLIST
+Inspect and report with file paths and pass/fail:
+- Gradle configuration:
+  - app module uses productFlavors with flavorDimensions (or equivalent in build.gradle.kts)
+  - Each flavor sets a unique applicationId
+  - Optional suffixes for debug builds (applicationIdSuffix) and versionNameSuffix
+  - manifestPlaceholders per flavor where needed (app label, provider authority suffix, deep link hosts)
+  - google-services plugin applied at the app module (plugins { id "com.google.gms.google-services" })
+  - signingConfigs exist for release and are selectable per flavor (if releasing separately)
+- Source sets:
+  - src/<flavor>/ exists for each brand
+  - Per‑flavor resources: res/values/strings.xml (or resValue in Gradle) for app name
+  - Per‑flavor launcher icons: mipmap-*/ plus mipmap-anydpi-v26/ic_launcher.xml
+  - Per‑flavor splash drawable/theme (Android 12+ theme attributes; pre‑12 launch_background.xml)
+  - Per‑flavor notification small icon(s) in drawable(-*)
+  - Per‑flavor google-services.json at src/<flavor>/google-services.json
+  - Optional: per‑flavor AndroidManifest.xml overrides if required (intent‑filters, providers)
+- Manifest and theming:
+  - Application label references flavor resource or placeholder (@string/app_name or ${appLabel})
+  - FileProvider authorities derived from applicationId or placeholders to ensure uniqueness
+  - Notification default icon meta‑data present and flavor‑scoped if needed
+  - Splash configuration aligned with Android 12+ (windowSplashScreenAnimatedIcon, brand colors)
+- Buildability:
+  - Variants assemble per flavor (debug/release) without errors
+  - Example commands documented (e.g., ./gradlew :app:assembleBrandARelease)
+- CI/CD:
+  - Separate lanes/jobs per flavor, with signing and store metadata wired (if applicable)
+
+iOS AUDIT CHECKLIST
+Inspect and report with file paths and pass/fail:
+- Xcode project/workspace:
+  - Multiple targets and/or schemes per brand (or one target with per‑brand build configurations)
+  - Each brand has a unique PRODUCT_BUNDLE_IDENTIFIER (Bundle Identifier)
+  - CFBundleDisplayName per brand (Info.plist or build setting)
+  - Code signing settings resolvable per brand (Team, provisioning profiles)
+  - MARKETING_VERSION and CURRENT_PROJECT_VERSION set per brand if needed
+- Info.plist / Build Settings:
+  - Per‑brand Info.plist or Info.plist overrides (or xcconfig‑based)
+  - URL Types configured per brand (CFBundleURLTypes), if needed
+  - Associated Domains for Universal Links per brand (com.apple.developer.associated-domains)
+  - Any brand‑specific Info.plist keys (e.g., API base URLs, feature flags)
+- Assets / Launch:
+  - AppIcon asset catalogs per brand (e.g., BrandAAppIcon/AppIconBrandA)
+  - Launch screen per brand (LaunchScreen.storyboard or SwiftUI launch screen assets)
+- Services:
+  - Per‑brand GoogleService-Info.plist included and selected by the right target
+- Buildability:
+  - Schemes build and run per brand without manual retargeting
+  - Example commands documented (e.g., xcodebuild -workspace <w>.xcworkspace -scheme BrandA -configuration Release)
+- CI/CD:
+  - Separate lanes/jobs per brand with correct signing and export options
+
+CROSS‑LAYER BRIDGE (optional but recommended)
+If a shared UI layer exists (e.g., Flutter/React Native), verify:
+- A reliable way for the shared layer to know the active brand at runtime:
+  - Android: BuildConfig.FLAVOR or Android manifest meta‑data exposed via a small native bridge
+  - iOS: Info.plist key, bundle identifier switch, or environment variable bridged via native module
+- Alternatively, use build‑time defines (e.g., --dart-define, JS env) set by each brand’s build.
+
+WHAT TO PRODUCE
+1) Executive summary
+   - Present/Missing/Risks for Android and iOS
+2) Detailed findings
+   - For each checklist item: PASS/FAIL, exact file paths, and why
+3) Remediation plan (prioritized)
+   - Step‑by‑step native edits (Gradle/Xcode), resource additions, and configuration changes
+   - Include precise file paths and minimal diffs/snippets
+4) Build/run instructions
+   - Local commands to build each brand (Android/iOS)
+   - CI suggestions (lane/job names, env variables, signing secrets)
+5) Optional: recommendations to streamline brand onboarding
+   - Template new‑brand script, folder structure conventions, and guardrails
+
+NOTES & EDGE CASES
+- Handle both Groovy and Kotlin DSL for Gradle.
+- Consider flavors spanning multiple Android modules.
+- On iOS, consider projects using xcconfig files and multiple configurations per target.
+- If a splash/icon plugin is used, confirm it supports per‑brand generation and is configured accordingly.
+- If deep links or providers require uniqueness, ensure they derive from applicationId/bundle id or placeholders.
+
+FINAL OUTPUT FORMAT
+- Start with a concise bullet summary (<=15 bullets).
+- Follow with Android section, then iOS, each with PASS/FAIL tables.
+- End with a prioritized action list and exact commands to validate (assemble/build, run, archive).
+```
+
